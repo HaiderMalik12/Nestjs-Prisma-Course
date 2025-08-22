@@ -3,6 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { Role } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
@@ -27,6 +28,7 @@ export class AuthService {
                 email,
                 password: hashedPassword,
                 name,
+                role: registerDto.role || Role.MEMBER, //
             },
         });
         const { password: _, ...result } = user; // Exclude password from the result
