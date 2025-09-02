@@ -37,6 +37,8 @@ model Team {
   updatedAt DateTime @updatedAt
 
   members TeamMember[]
+
+  teamInvite TeamInvite[]
 }
 
 model TeamMember {
@@ -51,6 +53,22 @@ model TeamMember {
   updatedAt DateTime @updatedAt
 
   @@unique([teamId, userId])
+}
+
+model TeamInvite { 
+  id      String @id @default(uuid())
+  teamId   String
+  email String
+  token  String @unique
+
+  status String @default("PENDING") //PENDING, ACCEPTED, EXPIRED
+  expiresAt DateTime
+  
+  team   Team    @relation(fields: [teamId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
 }
 
 enum Role {
