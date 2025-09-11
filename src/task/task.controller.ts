@@ -1,0 +1,32 @@
+import { Body, Controller, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { CreateTaskDTO } from './dto/create-task.dto';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/roles/roles.guard';
+import { Roles } from 'src/auth/roles.decorator';
+import { Role } from 'src/auth/role.enum';
+import { TaskService } from './task.service';
+import { UpdateTaskDTO } from './dto/update-task.dto';
+
+@Controller('task')
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class TaskController {
+  constructor(private taskService: TaskService) {}
+
+  @Roles(Role.ADMIN, Role.MANAGER, Role.MEMBER)
+  @Post()
+  create(@Body() dto: CreateTaskDTO, @Req() req: any) {
+    return this.taskService.create(dto, req.user.id);
+  }
+
+  @Roles(Role.ADMIN, Role.MANAGER, Role.MEMBER)
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateTaskDTO, @Req() req: any) {
+    return this.taskService.update(id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch(':id/assign/:memberId')
+  assignTask(@Param('id') taskId: string, @Param('memberId') memberId: string) {
+    return this.taskService.assignTask(taskId, memberId);
+  }
+}

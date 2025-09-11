@@ -124,7 +124,7 @@ model ProjectMember {
 model Task {
    id          String @id @default(uuid())
    title        String
-   description    String
+   description    String?
    status       TaskStatus @default(TODO)
 
    projectId    String

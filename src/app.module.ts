@@ -6,6 +6,7 @@ import { AdminModule } from './admin/admin.module';
 import { TeamsModule } from './teams/teams.module';
 import { CommonModule } from './common/common.module';
 import { ProjectModule } from './project/project.module';
+import { TaskModule } from './task/task.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ProjectModule } from './project/project.module';
     TeamsModule,
     CommonModule,
     ProjectModule,
+    TaskModule,
   ],
 
 })
