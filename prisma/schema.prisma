@@ -25,6 +25,14 @@ model User {
   Team Team[]
 
   TeamMember TeamMember[]
+
+  Project Project[]
+
+  CreatedTask Task[] @relation("CreatedTask")
+
+  AssignedTasks Task[] @relation("AssignedTask")
+
+  ProjectMember ProjectMember[]
 }
 
 model Team {
@@ -39,6 +47,8 @@ model Team {
   members TeamMember[]
 
   teamInvite TeamInvite[]
+
+  Project Project[]
 }
 
 model TeamMember {
@@ -71,6 +81,66 @@ model TeamInvite {
 
 }
 
+model Project {
+
+  id      String @id @default(uuid())
+  name    String
+  description       String?
+
+  teamId      String
+  team        Team @relation(fields: [teamId], references: [id])
+
+  createdBy    String
+  creator      User @relation(fields: [createdBy], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+
+  Task Task[]
+
+  ProjectMember ProjectMember[]
+}
+
+model ProjectMember {
+    id      String @id @default(uuid())
+    projectId String
+    userId String
+
+    project Project @relation(fields: [projectId], references: [id])
+    user User @relation(fields: [userId], references: [id])
+}
+
+model Task {
+   id          String @id @default(uuid())
+   title        String
+   description    String
+   status       TaskStatus @default(TODO)
+
+   projectId    String
+   project      Project @relation(fields: [projectId], references: [id])
+
+   createdBy    String
+   creator      User @relation("CreatedTask", fields: [createdBy], references: [id])
+
+   assigneeId    String?  //nullable
+   assignee     User? @relation("AssignedTask", fields: [assigneeId], references: [id])
+
+   dueDate      DateTime?
+
+   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
+
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+
 enum Role {
   ADMIN
   MANAGER
@@ -82,3 +152,4 @@ enum TeamRole {
   MEMBER
   MANAGER
 }
+
