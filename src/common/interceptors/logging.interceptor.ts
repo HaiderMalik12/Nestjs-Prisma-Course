@@ -14,7 +14,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap(() => {
-        appLogger.log(`[RES ${requestId}] ${method} ${url} | tool ${Date.now() - now}ms`);
+        appLogger.log(`[RES ${requestId}] ${method} ${url} | took ${Date.now() - now}ms`);
       }),
     );
   }

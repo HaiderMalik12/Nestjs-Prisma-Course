@@ -1,9 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { AllExceptionFilter } from '@common/filters/all-exceptions-filter';
 import { appLogger } from '@common/logger/logger';
 import { LoggingInterceptor } from '@common/interceptors/logging.interceptor';
+import helmet from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -17,6 +18,28 @@ async function bootstrap() {
   );
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionFilter());
+  app.use(helmet({ contentSecurityPolicy: false }));
+
+  // set the cors
+  const allowedOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  console.log('allowed Origins', allowedOrigins);
+
+  app.enableCors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true); // server-to-server or same origin
+      if (allowedOrigins.length === 0) return callback(null, true); // dev: allow to all
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      callback(new ForbiddenException('Not allowed by CORS'));
+    },
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request=Id'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
