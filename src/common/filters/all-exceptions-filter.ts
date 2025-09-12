@@ -1,3 +1,4 @@
+import { appLogger } from '@common/logger/logger';
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Request, Response } from 'express';
 
@@ -14,10 +15,17 @@ export class AllExceptionFilter implements ExceptionFilter {
     let message =
       exception instanceof HttpException ? exception.getResponse() : 'Internal Server Error';
 
+    const requestId = (request as any).requestId || 'N/A';
+
+    appLogger.error(
+      `[ERR ${requestId}] ${request.method} ${request.url} | Status : ${status} | Message ${JSON.stringify(message)}`,
+    );
+
     const errorResponse =
       typeof message === 'string' ? { message } : ({ message } as Record<string, any>);
 
     response.status(status).json({
+      requestId,
       success: false,
       statusCode: status,
       timestamp: new Date().toISOString(),
