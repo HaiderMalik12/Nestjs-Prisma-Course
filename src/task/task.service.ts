@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTaskDTO } from './dto/create-task.dto';
 import { UpdateTaskDTO } from './dto/update-task.dto';
+import { GetTasksFulterDTO } from './dto/get-tasks-filter.dto';
 
 @Injectable()
 export class TaskService {
@@ -54,5 +55,37 @@ export class TaskService {
       where: { id: taskId },
       data: { assigneeId: memberId },
     });
+  }
+
+  async findAll(filters: GetTasksFulterDTO) {
+    const { page = 1, limit = 10, status, assigneeId, projectId } = filters;
+
+    const where: any = {};
+    if (status) where.status = filters.status;
+    if (assigneeId) where.assigneeId = filters.assigneeId;
+    if (projectId) where.projectId = filters.projectId;
+
+    const tasks = await this.prisma.task.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        assignee: true,
+        project: true,
+      },
+    });
+
+    const total = await this.prisma.task.count({ where });
+
+    return {
+      data: tasks,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 }
