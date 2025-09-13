@@ -7,8 +7,11 @@ import { Role } from 'src/auth/role.enum';
 import { TaskService } from './task.service';
 import { UpdateTaskDTO } from './dto/update-task.dto';
 import { GetTasksFulterDTO } from './dto/get-tasks-filter.dto';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('task')
+@ApiBearerAuth()
+@ApiTags('Tasks')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class TaskController {
   constructor(private taskService: TaskService) {}

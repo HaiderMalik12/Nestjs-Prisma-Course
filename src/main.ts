@@ -6,6 +6,7 @@ import { appLogger } from '@common/logger/logger';
 import { LoggingInterceptor } from '@common/interceptors/logging.interceptor';
 import helmet from 'helmet';
 import * as express from 'express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -40,6 +41,18 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
   });
+
+  // Swagger setup
+
+  const config = new DocumentBuilder()
+    .setTitle('Project Management API ')
+    .setDescription('API for creating project, tasks')
+    .setVersion('1.0')
+    .addBearerAuth() // add jwt bearer token with support
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('/api/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
 }
