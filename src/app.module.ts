@@ -8,9 +8,19 @@ import { CommonModule } from './common/common.module';
 import { ProjectModule } from './project/project.module';
 import { TaskModule } from './task/task.module';
 import { RequestMiddleware } from '@common/middlewares/request-id.middleware';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60000, // 1 minute
+          limit: 50,
+        },
+      ],
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env'],
@@ -23,6 +33,7 @@ import { RequestMiddleware } from '@common/middlewares/request-id.middleware';
     ProjectModule,
     TaskModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
