@@ -1,6 +1,25 @@
 version: '3.9'
 
 services:
+  api:
+    build: .
+    container_name: nestjs-api
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      API_UL: http://localhost:3000
+      CORS_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/p-management-db?schema=public
+      RESEND_API_KEY: re_dacMARaU_3ZhAZEVvEyVFXMZqMXxAiNVC
+      MAIL_FROM: delivered@resend.dev
+      JWT_SECRET: AD(&^ADB(&1jhakjhd)ASDDadaddd
+      PORT: 3000
+    depends_on:
+      - postgres
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
   postgres:
     image: postgres:17.6
     restart: always
@@ -10,10 +29,10 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: p-management-db
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
 volumes:
-    postgres_data:
-      driver: local
+  postgres_data:
+    driver: local
