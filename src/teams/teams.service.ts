@@ -119,7 +119,7 @@ export class TeamsService {
       throw new BadRequestException('You are already a member');
     }
 
-    const newMember = await this.prisma.teamMember.create({
+    await this.prisma.teamMember.create({
       data: {
         teamId: invite.teamId,
         userId: acceptInviteDTO.userId,
@@ -131,6 +131,6 @@ export class TeamsService {
       where: { token: acceptInviteDTO.token },
       data: { status: 'ACCEPTED' },
     });
-    return newMember;
+    return { msg: 'Invitation accepted' };
   }
 }

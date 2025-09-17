@@ -5,6 +5,8 @@ import { AllExceptionFilter } from '@common/filters/all-exceptions-filter';
 import { appLogger } from '@common/logger/logger';
 import { LoggingInterceptor } from '@common/interceptors/logging.interceptor';
 import helmet from 'helmet';
+import * as express from 'express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -19,14 +21,14 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionFilter());
   app.use(helmet({ contentSecurityPolicy: false }));
+  app.use(express.json({ limit: '50kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 
   // set the cors
   const allowedOrigins = (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-
-  console.log('allowed Origins', allowedOrigins);
 
   app.enableCors({
     origin: (origin, callback) => {
@@ -36,9 +38,21 @@ async function bootstrap() {
       callback(new ForbiddenException('Not allowed by CORS'));
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request=Id'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
   });
+
+  // Swagger setup
+
+  const config = new DocumentBuilder()
+    .setTitle('Project Management API ')
+    .setDescription('API for creating project, tasks')
+    .setVersion('1.0')
+    .addBearerAuth() // add jwt bearer token with support
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('/api/docs', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
 }
