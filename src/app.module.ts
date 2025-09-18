@@ -10,6 +10,7 @@ import { TaskModule } from './task/task.module';
 import { RequestMiddleware } from '@common/middlewares/request-id.middleware';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { HealthModule } from './health/health.module';
 // import { MailerModule } from '@nestjs-modules/mailer';
 // import { createTestAccount } from 'nodemailer';
 
@@ -51,6 +52,7 @@ import { APP_GUARD } from '@nestjs/core';
     //     };
     //   },
     // }),
+
     ThrottlerModule.forRoot({
       throttlers: [
         {
@@ -70,6 +72,7 @@ import { APP_GUARD } from '@nestjs/core';
     CommonModule,
     ProjectModule,
     TaskModule,
+    HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
