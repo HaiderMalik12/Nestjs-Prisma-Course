@@ -9,8 +9,7 @@ export class HealthController {
   ) {}
 
   @Get()
-  @HealthCheck()
   check() {
-    return this.health.check([() => this.http.pingCheck('nestjs-docs', 'https://docs.nestjs.com')]);
+    return { msg: 'API IS LIVE' };
   }
 }

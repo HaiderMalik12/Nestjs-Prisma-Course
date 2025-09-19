@@ -29,17 +29,17 @@ async function bootstrap() {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-
   app.enableCors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true); // server-to-server or same origin
-      if (allowedOrigins.length === 0) return callback(null, true); // dev: allow to all
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      callback(new ForbiddenException('Not allowed by CORS'));
+      if (!origin) return callback(null, true); // allow server-to-server
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`), false);
     },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id'],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   });
 
   // Swagger setup
