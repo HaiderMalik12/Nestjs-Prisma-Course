@@ -12,6 +12,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 // import { MailerModule } from '@nestjs-modules/mailer';
 // import { createTestAccount } from 'nodemailer';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { APP_GUARD } from '@nestjs/core';
     CommonModule,
     ProjectModule,
     TaskModule,
+    HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

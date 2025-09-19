@@ -33,13 +33,13 @@ async function bootstrap() {
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true); // server-to-server or same origin
-      if (allowedOrigins.length === 0) return callback(null, true); // dev: allow to all
-      if (allowedOrigins.includes(origin)) return callback(null, true);
-      callback(new ForbiddenException('Not allowed by CORS'));
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(origin))
+        return callback(null, true); // dev: allow to all
+      return callback(new ForbiddenException(`Not allowed by CORS ${origin}`), false);
     },
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Request-Id'],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   });
 
   // Swagger setup
