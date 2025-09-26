@@ -3,14 +3,20 @@ import { RegisterDto } from './dto/register.dto';
 import { AuthService } from './auth.service';
 import { LoginUserDTO } from './dto/login.dto';
 import { Throttle } from '@nestjs/throttler';
+import { EmailProducerService } from 'src/bullmq/email-producer/email-producer.service';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly emailProducerService: EmailProducerService,
+  ) {}
 
   @Post('register')
   async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+    const user = await this.authService.register(registerDto);
+    await this.emailProducerService.sendWelcomeEmail(user.email);
+    return user;
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })

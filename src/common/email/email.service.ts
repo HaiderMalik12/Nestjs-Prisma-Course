@@ -29,4 +29,13 @@ export class EmailService {
     return info;
     // console.log('Preview URL', nodemailer.getTestMessageUrl(info));
   }
+
+  sendEmail(email: string, subject: string, body: string) {
+    this.resend.emails.send({
+      from: this.configService.get('MAIL_FROM')!,
+      to: email,
+      subject: subject,
+      html: body,
+    });
+  }
 }
