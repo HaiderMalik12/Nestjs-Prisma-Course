@@ -3,10 +3,14 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTaskDTO } from './dto/create-task.dto';
 import { UpdateTaskDTO } from './dto/update-task.dto';
 import { GetTasksFulterDTO } from './dto/get-tasks-filter.dto';
+import { NotificationsGateway } from '@common/notification/notifications.gateway';
 
 @Injectable()
 export class TaskService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private readonly notificationsGateway: NotificationsGateway,
+  ) {}
 
   async create(createTaskDTO: CreateTaskDTO, userId: string) {
     const project = await this.prisma.project.findUnique({
@@ -46,15 +50,21 @@ export class TaskService {
       throw new NotFoundException('Task not found');
     }
 
-    const isMember = task.project.ProjectMember.some((m) => m.userId === memberId);
-    if (!isMember) {
-      throw new BadRequestException('User is not a part of this project');
-    }
+    // const isMember = task.project.ProjectMember.some((m) => m.userId === memberId);
+    // if (!isMember) {
+    //   throw new BadRequestException('User is not a part of this project');
+    // }
 
-    return this.prisma.task.update({
+    const updatedTask = await this.prisma.task.update({
       where: { id: taskId },
       data: { assigneeId: memberId },
     });
+
+    this.notificationsGateway.sendNotification(
+      memberId,
+      `You have been assigned to task: ${updatedTask.title}`,
+    );
+    return updatedTask;
   }
 
   async findAll(filters: GetTasksFulterDTO) {
