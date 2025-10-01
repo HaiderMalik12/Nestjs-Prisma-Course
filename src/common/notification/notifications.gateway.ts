@@ -46,4 +46,44 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
       console.log(`User ${userId} is not connected.`);
     }
   }
+
+  @SubscribeMessage('call-user')
+  callUser(client: Socket, { targetUserId, offer }: any) {
+    const targetSocketId = this.activeUsers.get(targetUserId);
+    if (targetSocketId) {
+      this.server.to(targetSocketId).emit('incoming-call', {
+        from: this.getUserIdBySocketId(client.id),
+        offer,
+      });
+    }
+  }
+
+  @SubscribeMessage('answer-call')
+  answerCall(client: Socket, { targetUserId, answer }: any) {
+    const targetSocketId = this.activeUsers.get(targetUserId);
+    if (targetSocketId) {
+      this.server.to(targetSocketId).emit('call-answered', {
+        from: this.getUserIdBySocketId(client.id),
+        answer,
+      });
+    }
+  }
+
+  @SubscribeMessage('ice-candidate')
+  forwardIceCandidate(client: Socket, { targetUserId, candidate }: any) {
+    const targetSocketId = this.activeUsers.get(targetUserId);
+    if (targetSocketId) {
+      this.server.to(targetSocketId).emit('ice-candidate', {
+        from: this.getUserIdBySocketId(client.id),
+        candidate,
+      });
+    }
+  }
+
+  getUserIdBySocketId(id: string) {
+    for (const [userId, socketId] of this.activeUsers.entries()) {
+      if (socketId === id) return userId;
+    }
+    return null;
+  }
 }
