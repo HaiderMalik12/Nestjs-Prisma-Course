@@ -14,6 +14,7 @@ import { APP_GUARD } from '@nestjs/core';
 // import { createTestAccount } from 'nodemailer';
 import { HealthModule } from './health/health.module';
 import { BullmqModule } from './bullmq/bullmq.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { BullmqModule } from './bullmq/bullmq.module';
     TaskModule,
     HealthModule,
     BullmqModule,
+    BillingModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

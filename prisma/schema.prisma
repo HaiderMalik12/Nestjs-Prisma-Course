@@ -51,6 +51,8 @@ model Team {
   teamInvite TeamInvite[]
 
   Project Project[]
+
+  Subscription Subscription[]
 }
 
 model TeamMember {
@@ -144,6 +146,39 @@ model Task {
   @@index([projectId])
   @@index([status])
 
+}
+
+model Subscription {
+  id          String @id @default(uuid())
+  teamId      String @unique
+  team        Team @relation(fields: [teamId], references: [id])
+  stripeCustomerId  String
+  stripeSubscriptionId String?
+  plan    SubscriptionPlan @default(FREE)
+  status SubscriptionStatus @default(PENDING)
+  cancelAtPeriodEnd   Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+  BUSINESS
+}
+
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  CANCELLED
+  PAST_DUE
+  UNPAID
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  TRAILING
 }
 
 

@@ -21,6 +21,10 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new AllExceptionFilter());
   app.use(helmet({ contentSecurityPolicy: false }));
+
+  // Ensure webhook route gets raw body
+  app.use('/billing/webhook', express.raw({ type: 'application/json' }));
+
   app.use(express.json({ limit: '50kb' }));
   app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 
