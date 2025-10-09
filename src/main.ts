@@ -24,6 +24,7 @@ async function bootstrap() {
 
   // Ensure webhook route gets raw body
   app.use('/billing/webhook', express.raw({ type: 'application/json' }));
+  app.use('/paypal/webhooks', express.raw({ type: 'application/json' }));
 
   app.use(express.json({ limit: '50kb' }));
   app.use(express.urlencoded({ extended: true, limit: '50kb' }));
